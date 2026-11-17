@@ -31,3 +31,6 @@ migrate_working_dir/
 build/
 
 .vscode/
+
+# FVM Version Cache
+.fvm/
