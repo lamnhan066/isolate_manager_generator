@@ -1,3 +1,7 @@
+## 0.5.0
+
+* Widen `analyzer` dependency to `>=13.0.0 <15.0.0` to compatible with Flutter 3.50's `flutter_test` pin.
+
 ## 0.4.2
 
 * Supports pubspec configuration:

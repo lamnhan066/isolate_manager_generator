@@ -1,13 +1,13 @@
 name: isolate_manager_generator
 description: "The generator for the isolate_manager"
-version: 0.4.2
+version: 0.5.0
 homepage: https://github.com/lamnhan066/isolate_manager_generator
 
 environment:
   sdk: ^3.9.0
 
 dependencies:
-  analyzer: ^10.0.0
+  analyzer: ">=13.0.0 <15.0.0"
   args: ^2.5.0
   isolate_manager: ^6.1.2
   path: ^1.9.0
