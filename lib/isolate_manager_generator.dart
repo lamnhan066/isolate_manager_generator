@@ -137,14 +137,8 @@ class IsolateManagerGenerator {
     final dartArgs = resolveDartArgs(pubspecConfig, parsedArgs.dartArgs);
 
     final parser = ArgParser()
-      ..addFlag(
-        'single',
-        help: 'Generate the single Workers',
-      )
-      ..addFlag(
-        'shared',
-        help: 'Generate the shared Workers',
-      )
+      ..addFlag('single', help: 'Generate the single Workers')
+      ..addFlag('shared', help: 'Generate the shared Workers')
       ..addOption(
         'input',
         abbr: 'i',
@@ -178,10 +172,7 @@ class IsolateManagerGenerator {
             'Export the debug files (including the generated Worker files '
             'and the intermediate files)',
       )
-      ..addFlag(
-        'wasm',
-        help: 'Compile to wasm',
-      )
+      ..addFlag('wasm', help: 'Compile to wasm')
       ..addOption(
         'worker-mappings-experiment',
         defaultsTo: '',
@@ -238,10 +229,7 @@ class IsolateManagerGenerator {
   }
 
   /// Lists all Dart files in the given directory and its subdirectories.
-  static List<File> listDartFiles(
-    Directory dir,
-    List<File> fileList,
-  ) {
+  static List<File> listDartFiles(Directory dir, List<File> fileList) {
     final files = dir.listSync(recursive: true);
 
     for (final file in files) {

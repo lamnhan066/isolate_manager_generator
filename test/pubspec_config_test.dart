@@ -4,14 +4,12 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 void main() {
-  test(
-    'Uses pubspec isolate_manager node for defaults',
-    () async {
-      final tmp = await Directory.systemTemp.createTemp('img_pubspec_test');
-      final repoRoot = Directory.current.path;
-      try {
-        // Write pubspec.yaml with isolate_manager node
-        const pubspec = '''
+  test('Uses pubspec isolate_manager node for defaults', () async {
+    final tmp = await Directory.systemTemp.createTemp('img_pubspec_test');
+    final repoRoot = Directory.current.path;
+    try {
+      // Write pubspec.yaml with isolate_manager node
+      const pubspec = '''
 name: temp_project
 
 environment:
@@ -28,24 +26,23 @@ isolate_manager:
   dart-args:
     - --no-source-maps
 ''';
-        await File(p.join(tmp.path, 'pubspec.yaml')).writeAsString(pubspec);
+      await File(p.join(tmp.path, 'pubspec.yaml')).writeAsString(pubspec);
 
-        // Fetch dependencies so the analyzer can resolve
-        // `package:isolate_manager` imports
-        final pubGet = await Process.run(
-          Platform.resolvedExecutable,
-          ['pub', 'get'],
-          workingDirectory: tmp.path,
-        );
-        if (pubGet.exitCode != 0) {
-          // Fail early with output for debugging
-          throw Exception('pub get failed: ${pubGet.stdout}\n${pubGet.stderr}');
-        }
+      // Fetch dependencies so the analyzer can resolve
+      // `package:isolate_manager` imports
+      final pubGet = await Process.run(Platform.resolvedExecutable, [
+        'pub',
+        'get',
+      ], workingDirectory: tmp.path);
+      if (pubGet.exitCode != 0) {
+        // Fail early with output for debugging
+        throw Exception('pub get failed: ${pubGet.stdout}\n${pubGet.stderr}');
+      }
 
-        // Create lib/functions.dart (copied from test/functions.dart)
-        final libDir = Directory(p.join(tmp.path, 'lib'))
-          ..createSync(recursive: true);
-        const functionsContent = r"""
+      // Create lib/functions.dart (copied from test/functions.dart)
+      final libDir = Directory(p.join(tmp.path, 'lib'))
+        ..createSync(recursive: true);
+      const functionsContent = r"""
 // This is a test file for isolate_manager annotations.
 // ignore_for_file: avoid_print
 
@@ -60,31 +57,27 @@ void notAWorkerFunction() {
   print('Not a worker.');
 }
 """;
-        await File(
-          p.join(libDir.path, 'functions.dart'),
-        ).writeAsString(functionsContent);
+      await File(p.join(libDir.path, 'functions.dart'))
+          .writeAsString(functionsContent);
 
-        final process = await Process.run(
-          Platform.resolvedExecutable,
-          ['run', p.join(repoRoot, 'bin', 'isolate_manager_generator.dart')],
-          workingDirectory: tmp.path,
-        );
+      final process = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        p.join(repoRoot, 'bin', 'isolate_manager_generator.dart'),
+      ], workingDirectory: tmp.path);
 
-        expect(
-          process.exitCode,
-          0,
-          reason: 'stdout:\n${process.stdout}\nstderr:\n${process.stderr}',
-        );
+      expect(
+        process.exitCode,
+        0,
+        reason: 'stdout:\n${process.stdout}\nstderr:\n${process.stderr}',
+      );
 
-        final outDir = Directory(p.join(tmp.path, 'out'));
-        final generated = File(p.join(outDir.path, 'myWorkerFunction.js'));
-        expect(generated.existsSync(), isTrue);
-      } finally {
-        if (tmp.existsSync()) {
-          tmp.deleteSync(recursive: true);
-        }
+      final outDir = Directory(p.join(tmp.path, 'out'));
+      final generated = File(p.join(outDir.path, 'myWorkerFunction.js'));
+      expect(generated.existsSync(), isTrue);
+    } finally {
+      if (tmp.existsSync()) {
+        tmp.deleteSync(recursive: true);
       }
-    },
-    timeout: const Timeout(Duration(minutes: 2)),
-  );
+    }
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

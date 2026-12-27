@@ -57,7 +57,7 @@ Future<List<String>> readFileLines(String path) async {
   if (!file.existsSync()) {
     throw IMGFileNotFoundException(path);
   }
-  return file.readAsLines();
+  return await file.readAsLines();
 }
 
 /// Writes content to a file

@@ -43,27 +43,25 @@ Future<void> generate(
 
   final params = <List<dynamic>>[];
 
-  await Future.wait(
-    [
-      for (final file in dartFiles)
-        _sharedIsolates.compute(_checkAndCollectAnnotatedFiles, file).then((
-          value,
-        ) {
-          if (value.isNotEmpty) {
-            params.add([
-              value,
-              obfuscate,
-              isDebug,
-              isWasm,
-              output,
-              dartArgs,
-              isWorkerMappings,
-              subPath,
-            ]);
-          }
-        }),
-    ],
-  );
+  await Future.wait([
+    for (final file in dartFiles)
+      _sharedIsolates.compute(_checkAndCollectAnnotatedFiles, file).then((
+        value,
+      ) {
+        if (value.isNotEmpty) {
+          params.add([
+            value,
+            obfuscate,
+            isDebug,
+            isWasm,
+            output,
+            dartArgs,
+            isWorkerMappings,
+            subPath,
+          ]);
+        }
+      }),
+  ]);
 
   printDebug(() => 'Total files to generate: ${params.length}');
 
@@ -130,15 +128,10 @@ Future<void> _generateFromAnnotatedFunctions(
   final isWorkerMappings = params[6] as String;
   final subPath = params[7] as String;
 
-  await Future.wait(
-    [
-      for (final function in anotatedFunctions.entries)
-        _generateFromAnnotatedFunction([
-          params,
-          function,
-        ]),
-    ],
-  );
+  await Future.wait([
+    for (final function in anotatedFunctions.entries)
+      _generateFromAnnotatedFunction([params, function]),
+  ]);
 
   for (final function in anotatedFunctions.entries) {
     if (isWorkerMappings.isNotEmpty) {
@@ -214,18 +207,15 @@ Future<void> _generateFromAnnotatedFunction(List<dynamic> params) async {
       throw const IMGFileNotFoundException('Dart SDK not found');
     }
 
-    final process = Process.run(
-      dartPath,
-      [
-        'compile',
-        extension,
-        inputPath,
-        '-o',
-        outputPath,
-        obfuscate,
-        ...dartArgs,
-      ],
-    );
+    final process = Process.run(dartPath, [
+      'compile',
+      extension,
+      inputPath,
+      '-o',
+      outputPath,
+      obfuscate,
+      ...dartArgs,
+    ]);
 
     if (isDebug) {
       process.asStream().listen((data) {

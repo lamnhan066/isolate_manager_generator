@@ -1,3 +1,9 @@
+## 0.6.0
+
+* Update to support Dart SDK `^3.14.0`.
+* Relax `isolate_manager` dependency to `>=6.1.2 <8.0.0` for compatibility with future releases.
+* Update `test` to `^1.34.0` and `very_good_analysis` to `^11.1.0` in dev dependencies.
+
 ## 0.5.0
 
 * Widen `analyzer` dependency to `>=13.0.0 <15.0.0` to compatible with Flutter 3.50's `flutter_test` pin.

@@ -44,17 +44,14 @@ void main() {
     final outputDir = path.join('test', 'img_test_output');
 
     try {
-      final process = await Process.run(
-        Platform.resolvedExecutable,
-        [
-          'run',
-          'isolate_manager_generator',
-          '--input',
-          'test',
-          '--output',
-          outputDir,
-        ],
-      );
+      final process = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'isolate_manager_generator',
+        '--input',
+        'test',
+        '--output',
+        outputDir,
+      ]);
 
       final compiled1 = path.join(outputDir, 'myCustomWorkerFunction.js');
       expect(process.stdout, contains('Compiled: $compiled1'));

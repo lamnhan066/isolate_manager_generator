@@ -30,12 +30,9 @@ void main() {
     });
 
     test('resolveDartArgs falls back to pubspec config', () {
-      final result = IsolateManagerGenerator.resolveDartArgs(
-        {
-          'dart-args': ['--no-source-maps'],
-        },
-        [],
-      );
+      final result = IsolateManagerGenerator.resolveDartArgs({
+        'dart-args': ['--no-source-maps'],
+      }, []);
 
       expect(result, equals(['--no-source-maps']));
     });

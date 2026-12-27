@@ -34,7 +34,7 @@ void main() {
 
     test('throws exception if file does not exist', () async {
       expect(
-        () async => readFileLines('non_existent_file.txt'),
+        () async => await readFileLines('non_existent_file.txt'),
         throwsA(
           isA<IMGFileNotFoundException>().having(
             (e) => e.filePath,
@@ -270,9 +270,7 @@ void main() {
 
       expect(
         () => addWorkerMappingsCall(content),
-        throwsA(
-          isA<IMGNoMainFunctionFoundException>(),
-        ),
+        throwsA(isA<IMGNoMainFunctionFoundException>()),
       );
     });
 
@@ -281,9 +279,7 @@ void main() {
 
       expect(
         () => addWorkerMappingsCall(content),
-        throwsA(
-          isA<IMGMainFunctionHasNoOpenBracesException>(),
-        ),
+        throwsA(isA<IMGMainFunctionHasNoOpenBracesException>()),
       );
     });
 

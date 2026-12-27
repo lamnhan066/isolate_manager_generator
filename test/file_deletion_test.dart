@@ -25,10 +25,7 @@ void main() {
       await _cleanupTempSharedWorkerFiles(rootDir);
 
       // Clean up non_existent_output directory if it exists
-      final nonExistentOutput = path.join(
-        'test',
-        'non_existent_output',
-      );
+      final nonExistentOutput = path.join('test', 'non_existent_output');
       await _deleteDirectoryWithRetry(nonExistentOutput);
     });
 
@@ -47,20 +44,17 @@ void main() {
             reason: 'Output file should exist before generation',
           );
 
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--single',
-              '--input',
-              testInputDir,
-              '--output',
-              outputDir,
-              '--obfuscate',
-              '0',
-            ],
-          );
+          final process = await Process.run(Platform.resolvedExecutable, [
+            'run',
+            'isolate_manager_generator',
+            '--single',
+            '--input',
+            testInputDir,
+            '--output',
+            outputDir,
+            '--obfuscate',
+            '0',
+          ]);
 
           // Should complete successfully
           // (file should be deleted and regenerated)
@@ -96,9 +90,7 @@ void main() {
         () async {
           // Create output directory and an existing output file
           Directory(outputDir).createSync(recursive: true);
-          final outputFile = File(
-            path.join(outputDir, r'$shared_worker.js'),
-          );
+          final outputFile = File(path.join(outputDir, r'$shared_worker.js'));
           const existingContent = 'existing content';
           await outputFile.writeAsString(existingContent);
           expect(
@@ -107,20 +99,17 @@ void main() {
             reason: 'Output file should exist before generation',
           );
 
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--shared',
-              '--input',
-              testInputDir,
-              '--output',
-              outputDir,
-              '--obfuscate',
-              '0',
-            ],
-          );
+          final process = await Process.run(Platform.resolvedExecutable, [
+            'run',
+            'isolate_manager_generator',
+            '--shared',
+            '--input',
+            testInputDir,
+            '--output',
+            outputDir,
+            '--obfuscate',
+            '0',
+          ]);
 
           // Should complete successfully
           // (file should be deleted and regenerated)
@@ -151,162 +140,128 @@ void main() {
         },
       );
 
-      test(
-        'generate_single with wasm deletes existing .wasm file',
-        () async {
-          Directory(outputDir).createSync(recursive: true);
-          final outputFile = File(
-            path.join(outputDir, 'myWorkerFunction.wasm'),
-          );
-          const existingContent = 'existing wasm content';
-          await outputFile.writeAsBytes(
-            List<int>.generate(existingContent.length, (i) => i),
-          );
-          expect(outputFile.existsSync(), isTrue);
+      test('generate_single with wasm deletes existing .wasm file', () async {
+        Directory(outputDir).createSync(recursive: true);
+        final outputFile = File(path.join(outputDir, 'myWorkerFunction.wasm'));
+        const existingContent = 'existing wasm content';
+        await outputFile.writeAsBytes(
+          List<int>.generate(existingContent.length, (i) => i),
+        );
+        expect(outputFile.existsSync(), isTrue);
 
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--single',
-              '--input',
-              testInputDir,
-              '--output',
-              outputDir,
-              '--obfuscate',
-              '0',
-              '--wasm',
-            ],
-          );
+        final process = await Process.run(Platform.resolvedExecutable, [
+          'run',
+          'isolate_manager_generator',
+          '--single',
+          '--input',
+          testInputDir,
+          '--output',
+          outputDir,
+          '--obfuscate',
+          '0',
+          '--wasm',
+        ]);
 
-          // Should complete successfully
-          expect(process.exitCode, equals(0));
-          final compiledPath = path.join(
-            'test',
-            'output',
-            'myWorkerFunction.wasm',
-          );
-          expect(
-            process.stdout,
-            contains('Compiled: $compiledPath'),
-          );
-        },
-      );
+        // Should complete successfully
+        expect(process.exitCode, equals(0));
+        final compiledPath = path.join(
+          'test',
+          'output',
+          'myWorkerFunction.wasm',
+        );
+        expect(process.stdout, contains('Compiled: $compiledPath'));
+      });
 
-      test(
-        'generate_shared with wasm deletes existing .wasm file',
-        () async {
-          Directory(outputDir).createSync(recursive: true);
-          final outputFile = File(
-            path.join(outputDir, r'$shared_worker.wasm'),
-          );
-          const existingContent = 'existing wasm content';
-          await outputFile.writeAsBytes(
-            List<int>.generate(existingContent.length, (i) => i),
-          );
-          expect(outputFile.existsSync(), isTrue);
+      test('generate_shared with wasm deletes existing .wasm file', () async {
+        Directory(outputDir).createSync(recursive: true);
+        final outputFile = File(path.join(outputDir, r'$shared_worker.wasm'));
+        const existingContent = 'existing wasm content';
+        await outputFile.writeAsBytes(
+          List<int>.generate(existingContent.length, (i) => i),
+        );
+        expect(outputFile.existsSync(), isTrue);
 
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--shared',
-              '--input',
-              testInputDir,
-              '--output',
-              outputDir,
-              '--obfuscate',
-              '0',
-              '--wasm',
-            ],
-          );
+        final process = await Process.run(Platform.resolvedExecutable, [
+          'run',
+          'isolate_manager_generator',
+          '--shared',
+          '--input',
+          testInputDir,
+          '--output',
+          outputDir,
+          '--obfuscate',
+          '0',
+          '--wasm',
+        ]);
 
-          // Should complete successfully
-          expect(process.exitCode, equals(0));
-          final compiledPath = path.join(
-            'test',
-            'output',
-            r'$shared_worker.wasm',
-          );
-          expect(
-            process.stdout,
-            contains('Compiled: $compiledPath'),
-          );
-        },
-      );
+        // Should complete successfully
+        expect(process.exitCode, equals(0));
+        final compiledPath = path.join(
+          'test',
+          'output',
+          r'$shared_worker.wasm',
+        );
+        expect(process.stdout, contains('Compiled: $compiledPath'));
+      });
     });
 
     group('Edge cases', () {
-      test(
-        'handles empty input directory gracefully',
-        () async {
-          final emptyDir = path.join('test', 'empty_input');
-          try {
-            Directory(emptyDir).createSync(recursive: true);
+      test('handles empty input directory gracefully', () async {
+        final emptyDir = path.join('test', 'empty_input');
+        try {
+          Directory(emptyDir).createSync(recursive: true);
 
-            final process = await Process.run(
-              Platform.resolvedExecutable,
-              [
-                'run',
-                'isolate_manager_generator',
-                '--single',
-                '--input',
-                emptyDir,
-                '--output',
-                outputDir,
-                '--obfuscate',
-                '0',
-              ],
-            );
+          final process = await Process.run(Platform.resolvedExecutable, [
+            'run',
+            'isolate_manager_generator',
+            '--single',
+            '--input',
+            emptyDir,
+            '--output',
+            outputDir,
+            '--obfuscate',
+            '0',
+          ]);
 
-            // Should complete without errors even with no annotated functions
-            expect(process.exitCode, equals(0));
-          } finally {
-            // Clean up the empty input directory
-            if (Directory(emptyDir).existsSync()) {
-              Directory(emptyDir).deleteSync(recursive: true);
-            }
-          }
-        },
-      );
-
-      test(
-        'handles non-existent output directory',
-        () async {
-          final nonExistentOutput = path.join(
-            'test',
-            'non_existent_output',
-            'nested',
-            'path',
-          );
-
-          // Ensure it doesn't exist
-          if (Directory(nonExistentOutput).existsSync()) {
-            Directory(nonExistentOutput).deleteSync(recursive: true);
-          }
-
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--single',
-              '--input',
-              testInputDir,
-              '--output',
-              nonExistentOutput,
-              '--obfuscate',
-              '0',
-            ],
-          );
-
-          // Should create the directory and complete successfully
+          // Should complete without errors even with no annotated functions
           expect(process.exitCode, equals(0));
-          expect(Directory(nonExistentOutput).existsSync(), isTrue);
-        },
-      );
+        } finally {
+          // Clean up the empty input directory
+          if (Directory(emptyDir).existsSync()) {
+            Directory(emptyDir).deleteSync(recursive: true);
+          }
+        }
+      });
+
+      test('handles non-existent output directory', () async {
+        final nonExistentOutput = path.join(
+          'test',
+          'non_existent_output',
+          'nested',
+          'path',
+        );
+
+        // Ensure it doesn't exist
+        if (Directory(nonExistentOutput).existsSync()) {
+          Directory(nonExistentOutput).deleteSync(recursive: true);
+        }
+
+        final process = await Process.run(Platform.resolvedExecutable, [
+          'run',
+          'isolate_manager_generator',
+          '--single',
+          '--input',
+          testInputDir,
+          '--output',
+          nonExistentOutput,
+          '--obfuscate',
+          '0',
+        ]);
+
+        // Should create the directory and complete successfully
+        expect(process.exitCode, equals(0));
+        expect(Directory(nonExistentOutput).existsSync(), isTrue);
+      });
 
       test(
         'handles multiple runs without file lock issues',
@@ -314,20 +269,17 @@ void main() {
         () async {
           // Run generation twice to ensure no file lock issues
           for (var i = 0; i < 2; i++) {
-            final process = await Process.run(
-              Platform.resolvedExecutable,
-              [
-                'run',
-                'isolate_manager_generator',
-                '--single',
-                '--input',
-                testInputDir,
-                '--output',
-                outputDir,
-                '--obfuscate',
-                '0',
-              ],
-            );
+            final process = await Process.run(Platform.resolvedExecutable, [
+              'run',
+              'isolate_manager_generator',
+              '--single',
+              '--input',
+              testInputDir,
+              '--output',
+              outputDir,
+              '--obfuscate',
+              '0',
+            ]);
 
             expect(
               process.exitCode,
@@ -338,105 +290,87 @@ void main() {
         },
       );
 
-      test(
-        'handles both single and shared generation together',
-        () async {
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--single',
-              '--shared',
-              '--input',
-              testInputDir,
-              '--output',
-              outputDir,
-              '--obfuscate',
-              '0',
-            ],
-          );
+      test('handles both single and shared generation together', () async {
+        final process = await Process.run(Platform.resolvedExecutable, [
+          'run',
+          'isolate_manager_generator',
+          '--single',
+          '--shared',
+          '--input',
+          testInputDir,
+          '--output',
+          outputDir,
+          '--obfuscate',
+          '0',
+        ]);
 
-          expect(process.exitCode, equals(0));
-          expect(
-            process.stdout,
-            contains('Compiled:'),
-            reason: 'Should compile at least one file',
-          );
-        },
-      );
+        expect(process.exitCode, equals(0));
+        expect(
+          process.stdout,
+          contains('Compiled:'),
+          reason: 'Should compile at least one file',
+        );
+      });
     });
 
     group('Output file verification', () {
-      test(
-        'generates correct output files for single workers',
-        () async {
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--single',
-              '--input',
-              testInputDir,
-              '--output',
-              outputDir,
-              '--obfuscate',
-              '0',
-            ],
-          );
+      test('generates correct output files for single workers', () async {
+        final process = await Process.run(Platform.resolvedExecutable, [
+          'run',
+          'isolate_manager_generator',
+          '--single',
+          '--input',
+          testInputDir,
+          '--output',
+          outputDir,
+          '--obfuscate',
+          '0',
+        ]);
 
-          expect(process.exitCode, equals(0));
+        expect(process.exitCode, equals(0));
 
-          // Verify expected output files exist
-          final expectedFiles = [
-            'myWorkerFunction.js',
-            'myCustomWorkerFunction.js',
-            'myMultiWorkersFunction.js',
-          ];
+        // Verify expected output files exist
+        final expectedFiles = [
+          'myWorkerFunction.js',
+          'myCustomWorkerFunction.js',
+          'myMultiWorkersFunction.js',
+        ];
 
-          for (final fileName in expectedFiles) {
-            final file = File(path.join(outputDir, fileName));
-            expect(
-              file.existsSync(),
-              isTrue,
-              reason: 'Expected output file $fileName to exist',
-            );
-          }
-        },
-      );
-
-      test(
-        'generates correct output files for shared workers',
-        () async {
-          final process = await Process.run(
-            Platform.resolvedExecutable,
-            [
-              'run',
-              'isolate_manager_generator',
-              '--shared',
-              '--input',
-              testInputDir,
-              '--output',
-              outputDir,
-              '--obfuscate',
-              '0',
-            ],
-          );
-
-          expect(process.exitCode, equals(0));
-
-          // Verify expected output file exists
-          final sharedWorkerFile = File(
-            path.join(outputDir, r'$shared_worker.js'),
-          );
+        for (final fileName in expectedFiles) {
+          final file = File(path.join(outputDir, fileName));
           expect(
-            sharedWorkerFile.existsSync(),
+            file.existsSync(),
             isTrue,
-            reason: 'Expected shared worker output file to exist',
+            reason: 'Expected output file $fileName to exist',
           );
-        },
-      );
+        }
+      });
+
+      test('generates correct output files for shared workers', () async {
+        final process = await Process.run(Platform.resolvedExecutable, [
+          'run',
+          'isolate_manager_generator',
+          '--shared',
+          '--input',
+          testInputDir,
+          '--output',
+          outputDir,
+          '--obfuscate',
+          '0',
+        ]);
+
+        expect(process.exitCode, equals(0));
+
+        // Verify expected output file exists
+        final sharedWorkerFile = File(
+          path.join(outputDir, r'$shared_worker.js'),
+        );
+        expect(
+          sharedWorkerFile.existsSync(),
+          isTrue,
+          reason: 'Expected shared worker output file to exist',
+        );
+      });
     });
   });
 }

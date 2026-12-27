@@ -56,17 +56,15 @@ Future<void> generate(
 
   final anotatedFunctions = <String, String>{};
   var counter = 0;
-  await Future.wait(
-    [
-      for (final param in params)
-        sharedIsolates
-            .compute(_getAndGenerateFromAnotatedFunctions, param)
-            .then((value) {
-              counter += value.length;
-              anotatedFunctions.addAll(value);
-            }),
-    ],
-  );
+  await Future.wait([
+    for (final param in params)
+      sharedIsolates.compute(_getAndGenerateFromAnotatedFunctions, param).then((
+        value,
+      ) {
+        counter += value.length;
+        anotatedFunctions.addAll(value);
+      }),
+  ]);
 
   if (anotatedFunctions.isNotEmpty) {
     await _generateFromAnnotatedFunctions(
@@ -106,7 +104,7 @@ Future<Map<String, String>> _getAndGenerateFromAnotatedFunctions(
 ) async {
   final filePath = params[0] as String;
 
-  return _getAnnotatedFunctions(filePath);
+  return await _getAnnotatedFunctions(filePath);
 }
 
 Future<Map<String, String>> _getAnnotatedFunctions(String path) async {
@@ -185,18 +183,15 @@ Future<void> _generateFromAnnotatedFunctions(
       throw const IMGFileNotFoundException('Dart SDK not found');
     }
 
-    final process = Process.run(
-      dartPath,
-      [
-        'compile',
-        extension,
-        p.normalize(file.path),
-        '-o',
-        p.normalize(outputPath),
-        obfuscate,
-        ...dartArgs,
-      ],
-    );
+    final process = Process.run(dartPath, [
+      'compile',
+      extension,
+      p.normalize(file.path),
+      '-o',
+      p.normalize(outputPath),
+      obfuscate,
+      ...dartArgs,
+    ]);
 
     if (isDebug) {
       process.asStream().listen((data) {
